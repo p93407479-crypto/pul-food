@@ -1,0 +1,99 @@
+[tools]
+go = "1.27.5"
+golangci-lint = "2.15.0"
+buf = "1.69.0"
+"aqua:pressly/goose" = "3.30.2"
+protoc-gen-go = "1.36.12"
+protoc-gen-go-grpc = "1.6.2"
+gitleaks = "8.30.1"
+lefthook = "2.3.3"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+
+[env]
+_.file = ".env"
+GOOSE_DRIVER = "postgres"
+GOOSE_MIGRATION_DIR = "migrations"
+
+[tasks.fmt]
+description = "Отформатировать Go-код"
+run = "golangci-lint fmt"
+
+[tasks."fmt:check"]
+description = "Проверить форматирование Go-кода без изменений"
+run = "golangci-lint fmt --diff"
+
+[tasks.lint]
+description = "Прогнать статический анализ (golangci-lint)"
+run = "golangci-lint run ./..."
+
+[tasks.test]
+description = "Запустить тесты"
+run = "go test ./..."
+
+[tasks."test:race"]
+description = "Запустить тесты с race detector (требует CGO / gcc)"
+run = "go test -race ./..."
+
+[tasks."test:cover"]
+description = "Запустить тесты и вывести отчёт о покрытии"
+run = [
+  "go test -coverprofile=coverage.out ./...",
+  "go tool cover -func=coverage.out",
+]
+
+[tasks.build]
+description = "Собрать все пакеты и бинарник сервиса"
+run = "go build ./..."
+
+[tasks.vuln]
+description = "Проверить зависимости на известные уязвимости (govulncheck)"
+run = "govulncheck ./..."
+
+[tasks.secrets]
+description = "Проверить репозиторий на утечки секретов (gitleaks)"
+run = "gitleaks dir ."
+
+[tasks."hooks:install"]
+description = "Установить локальные Git-хуки (lefthook)"
+run = "lefthook install"
+
+[tasks.check]
+description = "Полная проверка: форматирование, линтер, тесты и сборка"
+run = [
+  "golangci-lint fmt --diff",
+  "golangci-lint run ./...",
+  "go test ./...",
+  "go build ./...",
+]
+
+[tasks.run]
+description = "Запустить сервис локально"
+run = "go run ./cmd/pul-food"
+
+[tasks.proto]
+description = "Сгенерировать Go-код из pul-proto (ветка main)"
+run = "buf generate https://github.com/p93407479-crypto/pul-proto.git#branch=main"
+
+[tasks."proto:local"]
+description = "Сгенерировать Go-код из локального ../pul-proto"
+run = "buf generate ../pul-proto"
+
+[tasks.up]
+description = "Поднять локальные зависимости (PostgreSQL) в Docker"
+run = "docker compose up -d"
+
+[tasks.down]
+description = "Остановить локальные зависимости в Docker"
+run = "docker compose down"
+
+[tasks."migrate:up"]
+description = "Применить все новые миграции БД"
+run = "goose up"
+
+[tasks."migrate:down"]
+description = "Откатить последнюю миграцию БД"
+run = "goose down"
+
+[tasks."migrate:status"]
+description = "Показать статус миграций БД"
+run = "goose status"

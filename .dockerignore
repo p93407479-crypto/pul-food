@@ -1,0 +1,10 @@
+.git
+.github
+.env
+.env.*
+bin/
+coverage.*
+*.exe
+*.test
+README.md
+docker-compose.yml

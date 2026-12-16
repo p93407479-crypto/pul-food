@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: pul-food-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pul
+      POSTGRES_PASSWORD: pul
+      POSTGRES_DB: pul_food
+    ports:
+      - "5433:5432"
+    volumes:
+      - pul_food_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pul -d pul_food"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pul_food_pgdata:

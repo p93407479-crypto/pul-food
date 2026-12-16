@@ -1,0 +1,18 @@
+pre-commit:
+  parallel: true
+  commands:
+    fmt:
+      glob: "*.go"
+      exclude: "^gen/"
+      run: mise exec -- golangci-lint fmt --diff {staged_files}
+    lint:
+      glob: "*.go"
+      exclude: "^gen/"
+      run: mise exec -- golangci-lint run --new-from-rev=HEAD ./...
+    secrets:
+      run: mise exec -- gitleaks git --staged --redact
+
+commit-msg:
+  commands:
+    format:
+      run: sh scripts/check-commit-msg.sh {1}
